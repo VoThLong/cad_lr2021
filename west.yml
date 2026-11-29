@@ -1,12 +1,21 @@
 # Copyright (c) 2024 Semtech Corporation
 # SPDX-License-Identifier: Apache-2.0
+#
+# Manifest tối giản: chỉ import các module Zephyr thực sự cần cho
+# CAD/TX sample trên XIAO nRF54L15 + Wio LR2021, thay vì `import: true`
+# (kéo toàn bộ ~70 module của Zephyr).
 
 manifest:
   projects:
-  - import: true
-    name: zephyr
+  - name: zephyr
     revision: v4.4.0
     url: https://github.com/zephyrproject-rtos/zephyr
+    import:
+      name-allowlist:
+        - cmsis
+        - cmsis_6
+        - hal_nordic
+        - lora-basics-modem
   - name: usp
     path: modules/lib/usp
     revision: v1.2.1
