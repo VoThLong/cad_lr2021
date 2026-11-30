@@ -45,11 +45,19 @@ west --version                        # kiểm tra
 > Trên máy hiện tại, `west` đã có sẵn ở `~/.local/bin/west` (chạy bằng
 > system Python), nên không cần venv.
 
-Sau khi `west update` xong, cài thêm Python deps của Zephyr:
+Sau khi `west update` xong, **bắt buộc** cài Python deps của Zephyr — thiếu sẽ báo
+`Missing jsonschema dependency` khi build:
 
 ```bash
-pip install -r zephyr/scripts/requirements.txt
+# đủ để build (nhẹ, khuyến nghị)
+pip install -r zephyr/scripts/requirements-base.txt
+
+# hoặc bản đầy đủ (nặng: kéo thêm spsdk, plotly, Pillow, PyGithub...)
+# pip install -r zephyr/scripts/requirements.txt
 ```
+
+> Phải cài vào **đúng venv mà `west build` dùng** (`-DWEST_PYTHON=...`), không phải
+> system Python.
 
 ## 2. Remote (đã thiết lập sẵn)
 
@@ -182,6 +190,7 @@ local** thay vì clone từ URL.
 | Lỗi | Cách xử lý |
 |---|---|
 | `manifest-rev` không tồn tại | Đừng copy tay `zephyr/` thiếu `.git`; chạy lại `west update` trên cây có `.git` đầy đủ |
+| `Missing jsonschema dependency` | venv thiếu deps: `pip install -r zephyr/scripts/requirements-base.txt` (hoặc `pip install jsonschema`), nhớ activate đúng venv |
 | `dtc not found` | `sudo apt install device-tree-compiler` |
 | pyocd không thấy board | `pip install pyocd`, thêm udev rules trong `zephyr/boards/seeed/xiao_nrf54l15/support/` |
 | `west: command not found` | `pip install west` (hoặc `pipx install west`) |

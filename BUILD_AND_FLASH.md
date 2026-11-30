@@ -21,6 +21,13 @@ export ZEPHYR_SDK_INSTALL_DIR=/duong/dan/zephyr-sdk-1.0.1
 
 (Đã là workspace thì `cd` vào gốc workspace trước khi build.)
 
+> **Bắt buộc 1 lần:** cài Python deps của Zephyr vào **đúng venv mà `west build`
+> dùng**, nếu không sẽ lỗi `Missing jsonschema dependency`:
+>
+> ```bash
+> pip install -r zephyr/scripts/requirements-base.txt
+> ```
+
 ## 2. Build
 
 ### 2.1. TX (button) — phát gói LoRa
