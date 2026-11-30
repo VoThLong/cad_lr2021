@@ -29,6 +29,22 @@ application/west.yml
 | `cmake`, `ninja`, `dtc` | `dtc` = `device-tree-compiler` |
 | `pyocd` | để flash board XIAO (`pip install pyocd`) |
 
+### 1.1. Cài Python + west trước (bắt buộc!)
+
+Không có `west` thì **không chạy được `west init`/`west update`/`west build`**.
+Nên thứ tự bắt buộc là: **cài Python → cài west → SDK → rồi mới `west init`**.
+Nên dùng venv để không bẩn Python hệ thống:
+
+```bash
+python3 -m venv ~/zephyr-venv
+source ~/zephyr-venv/bin/activate     # mỗi terminal mới
+pip install west
+west --version                        # kiểm tra
+```
+
+> Trên máy hiện tại, `west` đã có sẵn ở `~/.local/bin/west` (chạy bằng
+> system Python), nên không cần venv.
+
 Sau khi `west update` xong, cài thêm Python deps của Zephyr:
 
 ```bash
@@ -48,8 +64,16 @@ Nhánh `main` đã chứa manifest tối giản + 2 sample, nên người khác 
 
 ## 3. Người khác clone & build
 
+> **`west init -m <url>` chính là `git clone`** — nó clone manifest repo về
+> (`application/`) rồi tạo workspace `.west/`. Đây **không phải** lệnh thay thế
+> clone, mà là clone + khởi tạo workspace trong 1 bước. Bản thân `west` phải
+> được cài trước (mục 1.1).
+>
+> `git clone` một mình **không đủ**: nó chỉ cho repo `application` (~8 MB),
+> chưa có `zephyr`, `usp`, `modules/`. `west update` mới kéo các repo đó.
+
 ```bash
-# 1) tạo workspace từ manifest repo
+# 1) tạo workspace từ manifest repo (west tự git clone)
 west init -m https://github.com/VoThLong/cad_lr2021.git lora_ws
 cd lora_ws
 
@@ -95,15 +119,18 @@ Flash:
 west flash --runner pyocd
 ```
 
-## 4. Cách khác: đã có workspace sẵn
+## 4. Cách khác: `git clone` tay rồi mới init
 
-Nếu đã clone repo về thư mục `application/` rồi:
+Nếu bạn muốn tự `git clone` (thay vì để `west init -m` clone hộ):
 
 ```bash
 git clone https://github.com/VoThLong/cad_lr2021.git application
-west init -l application     # tạo workspace dùng manifest local
-west update
+west init -l application     # tạo workspace dùng manifest local (vẫn cần west)
+west update                  # kéo zephyr + usp + modules
 ```
+
+→ Vẫn phải có `west` (mục 1.1). `west init -l` chỉ khác ở chỗ **dùng repo
+local** thay vì clone từ URL.
 
 ## 5. Ghi chú quan trọng
 
