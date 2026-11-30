@@ -77,7 +77,7 @@
 #endif  // PAYLOAD_SIZE
 
 #ifndef LORA_PREAMBLE_LENGTH
-#define LORA_PREAMBLE_LENGTH 255
+#define LORA_PREAMBLE_LENGTH 2000  // ≈2.05s @ SF7/BW125 — dài hơn CAD_DELAY_MS (1000ms) để CAD luôn bắt được
 #endif  // LORA_PREAMBLE_LENGTH
 
 #ifndef LORA_CRC
