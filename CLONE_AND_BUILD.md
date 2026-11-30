@@ -35,27 +35,22 @@ Sau khi `west update` xong, cài thêm Python deps của Zephyr:
 pip install -r zephyr/scripts/requirements.txt
 ```
 
-## 2. Đưa repo lên remote (làm 1 lần, phía người tạo fork)
+## 2. Remote (đã thiết lập sẵn)
 
-Hiện `origin` trỏ về Semtech (không có quyền push). Fork repo trên GitHub/GitLab rồi:
+Repo đã được đẩy lên GitHub tại **https://github.com/VoThLong/cad_lr2021**:
 
-```bash
-cd application
-
-# thêm remote của bạn (ví dụ GitHub)
-git remote add mine git@github.com:<ban>/usp_zephyr.git
-
-# đẩy nhánh chứa sample + manifest tối giản
-git push mine feature/cad-tx
+```
+origin    git@github.com:VoThLong/cad_lr2021.git          ← fork của bạn
+upstream  https://github.com/Lora-net/usp_zephyr.git      ← repo gốc Semtech
 ```
 
-> Nếu muốn người khác không phải nhớ `--mr`, hãy merge `feature/cad-tx` vào `main` rồi push `main`.
+Nhánh `main` đã chứa manifest tối giản + 2 sample, nên người khác **không cần** `--mr`.
 
 ## 3. Người khác clone & build
 
 ```bash
 # 1) tạo workspace từ manifest repo
-west init -m https://github.com/<ban>/usp_zephyr.git --mr feature/cad-tx lora_ws
+west init -m https://github.com/VoThLong/cad_lr2021.git lora_ws
 cd lora_ws
 
 # 2) kéo zephyr + usp + các module được allowlist
@@ -105,7 +100,7 @@ west flash --runner pyocd
 Nếu đã clone repo về thư mục `application/` rồi:
 
 ```bash
-git clone https://github.com/<ban>/usp_zephyr.git application
+git clone https://github.com/VoThLong/cad_lr2021.git application
 west init -l application     # tạo workspace dùng manifest local
 west update
 ```
