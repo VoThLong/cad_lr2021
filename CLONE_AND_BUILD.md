@@ -111,12 +111,43 @@ west build --pristine \
   --board xiao_nrf54l15/nrf54l15/cpuapp \
   --shield semtech_wio_lr2021 \
   application/samples/usp/rac/tx_button
+
+# UPLINK (LoRaWAN join + gửi định kỳ) — dùng -d để không đè build/
+west build -d build_uplink --pristine \
+  --board xiao_nrf54l15/nrf54l15/cpuapp \
+  --shield semtech_wio_lr2021 \
+  application/samples/usp/lbm/periodical_uplink
 ```
 
 Flash:
 
 ```bash
-west flash --runner pyocd
+west flash --runner pyocd                  # CAD / TX
+west flash -d build_uplink --runner pyocd  # UPLINK
+```
+
+### 3.1. LoRaWAN uplink: cần credentials thật
+
+`periodical_uplink` build được **ngay** với manifest tối giản (đã kiểm chứng:
+278/278 target, FLASH 14.86%, RAM 14.77%), nhưng để **join + gửi uplink thật**
+phải sửa [`samples/usp/lbm/periodical_uplink/boards/user_keys.overlay`](samples/usp/lbm/periodical_uplink/boards/user_keys.overlay)
+— hiện **toàn `0x00`**:
+
+```dts
+user-lorawan-device-eui = <0x...>;
+user-lorawan-join-eui   = <0x...>;
+user-lorawan-app-key    = <0x...>;   // 16 byte
+user-lorawan-region     = "EU_868";
+```
+
+File này được `#include` tự động từ overlay board, nên sửa xong build lại là ăn.
+Ngoài ra cần **gateway LoRaWAN** phủ sóng + **network server** (TTN/ChirpStack)
+đã đăng ký device với DevEUI/AppKey tương ứng.
+
+Đổi chu kỳ gửi (mặc định 60 s):
+
+```bash
+-- -DEXTRA_CFLAGS="-DPERIODICAL_UPLINK_DELAY_S=30"
 ```
 
 ## 4. Cách khác: `git clone` tay rồi mới init
@@ -137,6 +168,9 @@ local** thay vì clone từ URL.
 - `west.yml` ghim `zephyr v4.4.0` và `usp v1.2.1` → build lặp lại được.
 - `import: name-allowlist` chỉ kéo 4 module cần thiết
   (`cmsis`, `cmsis_6`, `hal_nordic`, `lora-basics-modem`) thay vì ~70 module.
+  Riêng `lora-basics-modem` cũng là stack LoRaWAN, nên **uplink sample build được luôn**.
+- Cả 3 sample (CAD, TX, UPLINK) chỉ dùng đúng 5 module con:
+  `cmsis`, `cmsis_6`, `hal_nordic`, `lora-basics-modem`, `usp` — đều có trong manifest.
 - Board `xiao_nrf54l15` nằm trong **zephyr upstream** (v4.4.0) → không cần copy.
 - Shield `semtech_wio_lr2021` nằm trong `application/boards/shields/semtech_wio_lr20xx/`.
 - **Không cần fork `usp`**: module `usp` v1.2.1 lấy nguyên từ upstream, không sửa gì.
